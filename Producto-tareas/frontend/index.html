@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestor de Tareas JWT</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>Mis Tareas</h1>
+      <button id="logoutBtn" class="btn secondary hidden">Cerrar sesión</button>
+    </header>
+
+    <section id="authCard" class="card">
+      <h2 id="authTitle">Iniciar sesión</h2>
+      <form id="authForm">
+        <label>Correo electrónico
+          <input type="email" id="email" required placeholder="alumno@ejemplo.com" />
+        </label>
+        <label>Contraseña
+          <input type="password" id="password" required placeholder="••••••••" />
+        </label>
+        <div class="actions">
+          <button type="submit" id="submitAuthBtn" class="btn primary">Entrar</button>
+          <button type="button" id="toggleModeBtn" class="btn ghost">Crear cuenta</button>
+        </div>
+      </form>
+      <p id="authMsg" class="msg"></p>
+    </section>
+
+    <section id="tasksSection" class="hidden">
+      <form id="taskForm" class="card">
+        <h2>Nueva tarea</h2>
+        <input type="text" id="taskTitle" required placeholder="Título de la tarea..." />
+        <input type="text" id="taskDesc" placeholder="Descripción opcional..." />
+        <button type="submit" class="btn primary">Agregar tarea</button>
+      </form>
+
+      <ul id="taskList" class="task-list"></ul>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
