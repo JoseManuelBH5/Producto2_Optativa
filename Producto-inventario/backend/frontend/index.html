@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inventario JWT</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --danger: #ef4444;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 16px 20px;
+      border-radius: 12px;
+    }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: #0f172a;
+      border: 1px solid var(--border);
+    }
+    .badge.admin { color: var(--ok); border-color: var(--ok); }
+    .badge.user { color: var(--warn); border-color: var(--warn); }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    h1, h2 { margin-top: 0; font-size: 1.15rem; }
+    h1 { font-size: 1.4rem; margin-bottom: 4px; }
+    .muted { color: var(--muted); font-size: 0.9rem; margin: 0; }
+    form { display: grid; gap: 12px; }
+    label { display: grid; gap: 4px; font-size: 0.9rem; color: var(--muted); }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    button {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--accent);
+      color: #082f49;
+      font-size: 0.9rem;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary {
+      background: #334155;
+      color: var(--text);
+    }
+    button.danger {
+      background: var(--danger);
+      color: #fff;
+    }
+    button.small { padding: 6px 10px; font-size: 0.82rem; }
+    .row-actions { display: flex; gap: 8px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .msg {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .msg.show { display: block; }
+    .msg.ok { background: rgba(34, 197, 94, 0.15); border: 1px solid var(--ok); color: #bbf7d0; }
+    .msg.err { background: rgba(239, 68, 68, 0.15); border: 1px solid var(--danger); color: #fecaca; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Control de Inventario</h1>
+        <p class="muted">Conectado a <code>http://127.0.0.1:8002</code></p>
+      </div>
+      <div class="row-actions" style="align-items: center;">
+        <span id="sessionBadge" class="badge">Sin sesión</span>
+        <button id="logoutBtn" class="secondary small hidden" type="button">Cerrar sesión</button>
+      </div>
+    </header>
+
+    <div id="statusMsg" class="msg"></div>
+
+    <!-- Login y Registro -->
+    <div id="authSection" class="grid-2">
+      <section class="card">
+        <h2>Iniciar sesión</h2>
+        <form id="loginForm">
+          <label>
+            Correo electrónico
+            <input type="email" id="loginEmail" required placeholder="admin@inv.com" />
+          </label>
+          <label>
+            Contraseña (mín. 6 caracteres)
+            <input type="password" id="loginPassword" minlength="6" required placeholder="••••••" />
+          </label>
+          <button type="submit">Entrar</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Registrar usuario</h2>
+        <form id="registerForm">
+          <label>
+            Correo electrónico
+            <input type="email" id="regEmail" required placeholder="nuevo@inv.com" />
+          </label>
+          <label>
+            Contraseña (mín. 6 caracteres)
+            <input type="password" id="regPassword" minlength="6" required placeholder="mínimo 6 caracteres" />
+          </label>
+          <label>
+            Rol
+            <select id="regRole">
+              <option value="user">user (solo lectura)</option>
+              <option value="admin">admin (crear, editar y borrar)</option>
+            </select>
+          </label>
+          <button type="submit" class="secondary">Crear cuenta</button>
+        </form>
+      </section>
+    </div>
+
+    <!-- Panel principal de inventario -->
+    <div id="appSection" class="hidden" style="display: grid; gap: 20px;">
+      <section id="adminCreateCard" class="card hidden">
+        <h2>Agregar nuevo producto (solo admin)</h2>
+        <form id="createProductForm" class="grid-2">
+          <label>
+            Nombre
+            <input type="text" id="prodName" required placeholder="Teclado Mecánico" />
+          </label>
+          <label>
+            SKU único
+            <input type="text" id="prodSku" required placeholder="TEC-001" />
+          </label>
+          <label>
+            Cantidad
+            <input type="number" id="prodQuantity" min="0" value="10" required />
+          </label>
+          <label>
+            Precio
+            <input type="number" id="prodPrice" min="0" step="0.01" value="199.90" required />
+          </label>
+          <div style="grid-column: 1 / -1;">
+            <button type="submit">Guardar producto</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <h2>Productos en inventario</h2>
+          <button id="refreshBtn" class="secondary small" type="button">Actualizar lista</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>SKU</th>
+                <th>Cantidad</th>
+                <th>Precio</th>
+                <th id="actionsHeader">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="productsBody">
+              <tr><td colspan="6" class="muted">Cargando productos...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "http://127.0.0.1:8002";
+
+    const statusMsg = document.getElementById("statusMsg");
+    const authSection = document.getElementById("authSection");
+    const appSection = document.getElementById("appSection");
+    const adminCreateCard = document.getElementById("adminCreateCard");
+    const actionsHeader = document.getElementById("actionsHeader");
+    const sessionBadge = document.getElementById("sessionBadge");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const productsBody = document.getElementById("productsBody");
+
+    function showMessage(text, isError = false) {
+      statusMsg.textContent = text;
+      statusMsg.className = `msg show ${isError ? "err" : "ok"}`;
+    }
+
+    function getToken() {
+      return localStorage.getItem("inv_token");
+    }
+
+    function getRole() {
+      return localStorage.getItem("inv_role");
+    }
+
+    function setSession(token, role) {
+      localStorage.setItem("inv_token", token);
+      localStorage.setItem("inv_role", role);
+      syncUI();
+    }
+
+    function clearSession() {
+      localStorage.removeItem("inv_token");
+      localStorage.removeItem("inv_role");
+      syncUI();
+    }
+
+    async function apiFetch(path, options = {}) {
+      const headers = { ...(options.headers || {}) };
+      if (options.body) headers["Content-Type"] = "application/json";
+      const token = getToken();
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
+      const res = await fetch(`${API_URL}${path}`, { ...options, headers });
+      let data = null;
+      try {
+        data = await res.json();
+      } catch {
+        data = null;
+      }
+
+      if (!res.ok) {
+        const detail = data?.detail
+          ? (typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail))
+          : `Error HTTP ${res.status}`;
+        throw new Error(detail);
+      }
+      return data;
+    }
+
+    function syncUI() {
+      const token = getToken();
+      const role = getRole();
+
+      if (!token) {
+        authSection.classList.remove("hidden");
+        appSection.classList.add("hidden");
+        logoutBtn.classList.add("hidden");
+        sessionBadge.textContent = "Sin sesión";
+        sessionBadge.className = "badge";
+        return;
+      }
+
+      authSection.classList.add("hidden");
+      appSection.classList.remove("hidden");
+      logoutBtn.classList.remove("hidden");
+      sessionBadge.textContent = `Rol: ${role}`;
+      sessionBadge.className = `badge ${role === "admin" ? "admin" : "user"}`;
+
+      const isAdmin = role === "admin";
+      adminCreateCard.classList.toggle("hidden", !isAdmin);
+      actionsHeader.classList.toggle("hidden", !isAdmin);
+
+      loadProducts();
+    }
+
+    async function loadProducts() {
+      const isAdmin = getRole() === "admin";
+      try {
+        const products = await apiFetch("/products");
+        if (!products.length) {
+          productsBody.innerHTML = `<tr><td colspan="${isAdmin ? 6 : 5}" class="muted">No hay productos registrados todavía.</td></tr>`;
+          return;
+        }
+
+        productsBody.innerHTML = products.map((p) => `
+          <tr>
+            <td>${p.id}</td>
+            <td>${escapeHtml(p.name)}</td>
+            <td><code>${escapeHtml(p.sku)}</code></td>
+            <td>${p.quantity}</td>
+            <td>$${Number(p.price).toFixed(2)}</td>
+            ${isAdmin ? `
+              <td class="row-actions">
+                <button class="secondary small" onclick="editProduct(${p.id}, ${p.quantity}, ${p.price})">Editar</button>
+                <button class="danger small" onclick="deleteProduct(${p.id})">Borrar</button>
+              </td>
+            ` : ""}
+          </tr>
+        `).join("");
+      } catch (err) {
+        showMessage(err.message, true);
+      }
+    }
+
+    window.editProduct = async function(id, currentQty, currentPrice) {
+      const qtyInput = prompt("Nueva cantidad:", currentQty);
+      if (qtyInput === null) return;
+      const priceInput = prompt("Nuevo precio:", currentPrice);
+      if (priceInput === null) return;
+
+      const quantity = Number(qtyInput);
+      const price = Number(priceInput);
+      if (Number.isNaN(quantity) || quantity < 0 || Number.isNaN(price) || price < 0) {
+        showMessage("Cantidad y precio deben ser números válidos mayores o iguales a 0.", true);
+        return;
+      }
+
+      try {
+        await apiFetch(`/products/${id}`, {
+          method: "PATCH",
+          body: JSON.stringify({ quantity, price }),
+        });
+        showMessage(`Producto #${id} actualizado.`);
+        loadProducts();
+      } catch (err) {
+        showMessage(err.message, true);
+      }
+    };
+
+    window.deleteProduct = async function(id) {
+      if (!confirm(`¿Eliminar el producto #${id}?`)) return;
+      try {
+        await apiFetch(`/products/${id}`, { method: "DELETE" });
+        showMessage(`Producto #${id} eliminado.`);
+        loadProducts();
+      } catch (err) {
+        showMessage(err.message, true);
+      }
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const email = document.getElementById("loginEmail").value.trim();
+        const password = document.getElementById("loginPassword").value;
+        const data = await apiFetch("/auth/login", {
+          method: "POST",
+          body: JSON.stringify({ email, password }),
+        });
+        setSession(data.access_token, data.role);
+        showMessage(`Sesión iniciada como ${data.role}.`);
+      } catch (err) {
+        showMessage(err.message, true);
+      }
+    });
+
+    document.getElementById("registerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const email = document.getElementById("regEmail").value.trim();
+        const password = document.getElementById("regPassword").value;
+        const role = document.getElementById("regRole").value;
+        await apiFetch("/auth/register", {
+          method: "POST",
+          body: JSON.stringify({ email, password, role }),
+        });
+        document.getElementById("registerForm").reset();
+        showMessage("Usuario registrado. Ahora puedes iniciar sesión.");
+      } catch (err) {
+        showMessage(err.message, true);
+      }
+    });
+
+    document.getElementById("createProductForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const payload = {
+          name: document.getElementById("prodName").value.trim(),
+          sku: document.getElementById("prodSku").value.trim(),
+          quantity: Number(document.getElementById("prodQuantity").value),
+          price: Number(document.getElementById("prodPrice").value),
+        };
+        await apiFetch("/products", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+        e.target.reset();
+        document.getElementById("prodQuantity").value = "10";
+        document.getElementById("prodPrice").value = "199.90";
+        showMessage("Producto agregado correctamente.");
+        loadProducts();
+      } catch (err) {
+        showMessage(err.message, true);
+      }
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", loadProducts);
+    logoutBtn.addEventListener("click", () => {
+      clearSession();
+      showMessage("Sesión cerrada.");
+    });
+
+    syncUI();
+  </script>
+</body>
+</html>
