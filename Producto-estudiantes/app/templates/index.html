@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Estudiantes · Listado{% endblock %}
+{% block content %}
+<div class="card">
+  <form method="get" action="{{ url_for('main.index') }}" class="actions">
+    <input
+      type="text"
+      name="q"
+      value="{{ search }}"
+      placeholder="Buscar por nombre, matrícula o carrera..."
+      style="flex:1;"
+    />
+    <button type="submit" class="secondary">Buscar</button>
+    {% if search %}
+      <a class="btn secondary" href="{{ url_for('main.index') }}">Limpiar</a>
+    {% endif %}
+  </form>
+
+  <div style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Matrícula</th>
+          <th>Nombre</th>
+          <th>Correo</th>
+          <th>Carrera</th>
+          <th>Semestre</th>
+          {% if g.user and g.user.role == 'admin' %}
+            <th>Acciones</th>
+          {% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+          <tr>
+            <td>{{ s.id }}</td>
+            <td><code>{{ s.enrollment_code }}</code></td>
+            <td>{{ s.full_name }}</td>
+            <td>{{ s.email }}</td>
+            <td>{{ s.career }}</td>
+            <td>{{ s.semester }}</td>
+            {% if g.user and g.user.role == 'admin' %}
+              <td class="actions">
+                <a class="btn secondary small" href="{{ url_for('main.edit_student', student_id=s.id) }}">Editar</a>
+                <form method="post" action="{{ url_for('main.delete_student', student_id=s.id) }}" style="margin:0;" onsubmit="return confirm('¿Eliminar a {{ s.full_name }}?');">
+                  <button type="submit" class="danger small">Borrar</button>
+                </form>
+              </td>
+            {% endif %}
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="{{ 7 if (g.user and g.user.role == 'admin') else 6 }}" style="color:#94a3b8;">
+              No hay estudiantes registrados todavía.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

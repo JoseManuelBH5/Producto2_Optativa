@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Registro de usuario{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 460px; margin: 0 auto;">
+  <h2 style="margin-top:0;">Crear cuenta</h2>
+  <form method="post" class="grid">
+    <label>
+      Correo electrónico
+      <input type="email" name="email" required placeholder="usuario@uni.edu" />
+    </label>
+    <label>
+      Contraseña (mínimo 6 caracteres)
+      <input type="password" name="password" minlength="6" required placeholder="••••••" />
+    </label>
+    <label>
+      Rol
+      <select name="role">
+        <option value="user">user (solo consulta)</option>
+        <option value="admin">admin (crear, editar y borrar)</option>
+      </select>
+    </label>
+    <div class="actions">
+      <button type="submit">Registrar</button>
+      <a class="btn secondary" href="{{ url_for('main.login') }}">Ya tengo cuenta</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

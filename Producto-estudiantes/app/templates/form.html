@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ "Editar estudiante" if student else "Nuevo estudiante" }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h2 style="margin-top:0;">{{ "Editar estudiante" if student else "Registrar estudiante" }}</h2>
+  <form method="post" class="grid">
+    <label>
+      Matrícula
+      <input type="text" name="enrollment_code" required value="{{ student.enrollment_code if student else '' }}" placeholder="EST-2026-001" />
+    </label>
+    <label>
+      Nombre completo
+      <input type="text" name="full_name" required value="{{ student.full_name if student else '' }}" placeholder="Ana López Pérez" />
+    </label>
+    <label>
+      Correo electrónico
+      <input type="email" name="email" required value="{{ student.email if student else '' }}" placeholder="ana@uni.edu" />
+    </label>
+    <label>
+      Carrera
+      <input type="text" name="career" required value="{{ student.career if student else '' }}" placeholder="Ingeniería en Software" />
+    </label>
+    <label>
+      Semestre
+      <input type="number" name="semester" min="1" max="15" required value="{{ student.semester if student else 1 }}" />
+    </label>
+    <div class="actions">
+      <button type="submit">{{ "Guardar cambios" if student else "Registrar" }}</button>
+      <a class="btn secondary" href="{{ url_for('main.index') }}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
